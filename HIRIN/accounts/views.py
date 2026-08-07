@@ -672,6 +672,35 @@ def update_application_jsstatus(request, application_id):
 
 #     return render(request, "recruiter/add_job.html")
 
+# @login_required
+# def apply_job(request, job_id):
+
+#     job = Job.objects.get(id=job_id)
+
+#     already_applied = Application.objects.filter(
+#         user=request.user,
+#         job=job
+#     ).exists()
+
+#     if not already_applied:
+#         Application.objects.create(
+#         user=request.user,
+#         job=job,
+#         status="Applied",
+#         last_stage="Applied"
+# )
+
+#         Notification.objects.create(
+#         recipient=job.recruiter.user,
+#         message=f"{request.user.first_name or request.user.email} applied for {job.title}",
+#         link=reverse(
+#             "manage_applications_job",
+#             args=[job.id]
+#         )
+#     )
+
+#     return redirect("jobseeker_dashboard")
+
 @login_required
 def apply_job(request, job_id):
 
@@ -683,21 +712,42 @@ def apply_job(request, job_id):
     ).exists()
 
     if not already_applied:
+
+        profile = JobSeekerProfile.objects.get(user=request.user)
+
+        candidate_skills = {
+            s.strip().lower()
+            for s in profile.skills.split(",")
+            if s.strip()
+        }
+
+        job_skills = {
+            s.strip().lower()
+            for s in job.skills.split(",")
+            if s.strip()
+        }
+
+        matched = candidate_skills.intersection(job_skills)
+
+        if job_skills:
+            score = round((len(matched) / len(job_skills)) * 100)
+        else:
+            score = 0
+
         Application.objects.create(
-        user=request.user,
-        job=job,
-        status="Applied",
-        last_stage="Applied"
-)
+            user=request.user,
+            job=job,
+            status="Applied",
+            last_stage="Applied",
+            match_score=score,
+            matched_skills=", ".join(sorted(matched))
+        )
 
         Notification.objects.create(
-        recipient=job.recruiter.user,
-        message=f"{request.user.first_name or request.user.email} applied for {job.title}",
-        link=reverse(
-            "manage_applications_job",
-            args=[job.id]
+            recipient=job.recruiter.user,
+            message=f"{request.user.first_name or request.user.email} applied for {job.title}",
+            link=reverse("manage_applications_job", args=[job.id]),
         )
-    )
 
     return redirect("jobseeker_dashboard")
 
