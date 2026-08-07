@@ -11,10 +11,6 @@ from langchain_community.embeddings import HuggingFaceEmbeddings
 from langchain_groq import ChatGroq
 
 
-# =====================================================
-# LOAD ENV
-# =====================================================
-
 BASE_DIR = os.path.dirname(
     os.path.dirname(
         os.path.dirname(
@@ -28,20 +24,12 @@ env_path = os.path.join(BASE_DIR, "Email", ".env")
 load_dotenv(env_path)
 
 
-# =====================================================
-# LLM
-# =====================================================
-
 llm = ChatGroq(
     groq_api_key=os.getenv("GROQ_API_KEY"),
     model_name="llama-3.3-70b-versatile",
     temperature=0.1
 )
 
-
-# =====================================================
-# EMBEDDINGS
-# =====================================================
 
 _embeddings = None
 
@@ -60,10 +48,6 @@ def get_embeddings():
 
     return _embeddings
 
-
-# =====================================================
-# LOAD ALL TXT FILES RECURSIVELY
-# =====================================================
 
 def load_all_documents(documents_folder):
 
@@ -101,10 +85,6 @@ def load_all_documents(documents_folder):
     return all_chunks
 
 
-# =====================================================
-# CREATE VECTOR STORE
-# =====================================================
-
 def create_vectorstore(documents_folder):
 
     chunks = load_all_documents(
@@ -119,10 +99,6 @@ def create_vectorstore(documents_folder):
     return vectorstore
 
 
-# =====================================================
-# SAVE VECTOR STORE
-# =====================================================
-
 def save_vectorstore(
     vectorstore,
     save_path
@@ -132,10 +108,6 @@ def save_vectorstore(
         save_path
     )
 
-
-# =====================================================
-# LOAD VECTOR STORE
-# =====================================================
 
 def load_vectorstore(save_path):
 
@@ -147,10 +119,6 @@ def load_vectorstore(save_path):
 
     return vectorstore
 
-
-# =====================================================
-# ASK QUESTION
-# =====================================================
 
 def ask_question(
     question,
