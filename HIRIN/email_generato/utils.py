@@ -145,10 +145,46 @@ def fix_contact_details(text):
             for contact in contact_section:
                 new_lines.append(contact)
     
+    # final_text = '\n'.join(new_lines)
+    # final_text = re.sub(r'www\.linkedin\.com', 'LinkedIn: www.linkedin.com', final_text, flags=re.IGNORECASE)
+    # final_text = re.sub(r'linkedin\.com', 'LinkedIn: linkedin.com', final_text, flags=re.IGNORECASE)
     final_text = '\n'.join(new_lines)
-    final_text = re.sub(r'www\.linkedin\.com', 'LinkedIn: www.linkedin.com', final_text, flags=re.IGNORECASE)
-    final_text = re.sub(r'linkedin\.com', 'LinkedIn: linkedin.com', final_text, flags=re.IGNORECASE)
-    
+
+# Properly format the closing section
+    final_text = re.sub(
+        r'Yours sincerely,\s*([^\n]+?)\s*Email:',
+        r'Yours sincerely,\n\n\1\n\nEmail:',
+        final_text,
+        flags=re.IGNORECASE | re.DOTALL
+    )
+
+    # Ensure each contact detail starts on a new line
+    final_text = re.sub(r'\s*Phone:', r'\nPhone:', final_text)
+    final_text = re.sub(r'\s*LinkedIn:', r'\nLinkedIn:', final_text)
+
+    # Remove duplicate LinkedIn labels
+    final_text = re.sub(r'(LinkedIn:\s*)+', 'LinkedIn: ', final_text)
+
+    # Remove extra blank lines
+    final_text = re.sub(r'\n{3,}', '\n\n', final_text)
+
+    # Remove duplicate LinkedIn lines
+    lines = final_text.split("\n")
+    seen_linkedin = False
+    clean_lines = []
+
+    for line in lines:
+        if line.startswith("LinkedIn:"):
+            if seen_linkedin:
+                continue
+            seen_linkedin = True
+        clean_lines.append(line)
+
+    final_text = "\n".join(clean_lines)
+
+    return final_text.strip()
+
+        
     return final_text
 
 def format_cover_letter(text):
@@ -248,22 +284,59 @@ def save_as_pdf(content, filename, content_type="Cover Letter"):
         )
         styles = getSampleStyleSheet()
         
+        # body_style = ParagraphStyle(
+        #     'CustomBody',
+        #     parent=styles['Normal'],
+        #     fontSize=12,
+        #     spaceAfter=12,
+        #     leading=14,
+        #     firstLineIndent=36
+        # )
+
+    #     body_style = ParagraphStyle(
+    #     'CustomBody',
+    #     parent=styles['Normal'],
+    #     fontSize=12,
+    #     spaceAfter=12,
+    #     leading=16,
+    #     alignment=0,
+    #     firstLineIndent=0
+    # )
         body_style = ParagraphStyle(
-            'CustomBody',
-            parent=styles['Normal'],
-            fontSize=12,
-            spaceAfter=12,
-            leading=14,
-            firstLineIndent=36
-        )
-        
+        'CustomBody',
+        parent=styles['Normal'],
+        fontSize=11,
+        spaceAfter=6,
+        leading=14,
+        alignment=0,
+        firstLineIndent=0
+    )
+            
+        # left_style = ParagraphStyle(
+        #     'LeftAlign',
+        #     parent=styles['Normal'],
+        #     fontSize=12,
+        #     spaceAfter=6,
+        #     leading=14
+        # )
+
+    #     left_style = ParagraphStyle(
+    #     'LeftAlign',
+    #     parent=styles['Normal'],
+    #     fontSize=12,
+    #     spaceAfter=10,
+    #     leading=16,
+    #     alignment=0
+    # )
+
         left_style = ParagraphStyle(
-            'LeftAlign',
-            parent=styles['Normal'],
-            fontSize=12,
-            spaceAfter=6,
-            leading=14
-        )
+        'LeftAlign',
+        parent=styles['Normal'],
+        fontSize=11,
+        spaceAfter=4,
+        leading=14,
+        alignment=0
+    )
         
         if "Cover Letter" in content_type:
             content = format_cover_letter(content)
@@ -271,28 +344,50 @@ def save_as_pdf(content, filename, content_type="Cover Letter"):
             content = format_cold_email(content)
         
         story = []
-        paragraphs = content.split('\n\n')
+        # paragraphs = content.split('\n\n')
+        paragraphs = content.split('\n')
         for para in paragraphs:
             if para.strip():
-                if re.match(r'^[A-Za-z]+\s+\d{1,2},?\s+\d{4}$', para.strip()):
-                    story.append(Paragraph(para.strip(), left_style))
-                    story.append(Spacer(1, 0.1*inch))
-                elif para.strip().startswith('Dear'):
-                    story.append(Paragraph(para.strip(), left_style))
-                    story.append(Spacer(1, 0.1*inch))
-                elif para.strip().startswith('Subject:'):
-                    story.append(Paragraph(para.strip(), left_style))
-                    story.append(Spacer(1, 0.1*inch))
-                elif para.strip().startswith('Yours sincerely'):
-                    story.append(Paragraph(para.strip(), left_style))
-                    story.append(Spacer(1, 0.1*inch))
-                elif any(keyword in para.strip() for keyword in ['Email:', 'Phone:', 'LinkedIn:']):
-                    story.append(Paragraph(para.strip(), left_style))
-                    story.append(Spacer(1, 0.05*inch))
+                # if re.match(r'^[A-Za-z]+\s+\d{1,2},?\s+\d{4}$', para.strip()):
+                #     story.append(Paragraph(para.strip(), left_style))
+                #     story.append(Spacer(1, 0.1*inch))
+                # elif para.strip().startswith('Dear'):
+                #     story.append(Paragraph(para.strip(), left_style))
+                #     story.append(Spacer(1, 0.1*inch))
+                # elif para.strip().startswith('Subject:'):
+                #     story.append(Paragraph(para.strip(), left_style))
+                #     story.append(Spacer(1, 0.1*inch))
+                # elif para.strip().startswith('Yours sincerely'):
+                #     story.append(Paragraph(para.strip(), left_style))
+                #     story.append(Spacer(1, 0.1*inch))
+                # elif any(keyword in para.strip() for keyword in ['Email:', 'Phone:', 'LinkedIn:']):
+                #     story.append(Paragraph(para.strip(), left_style))
+                #     story.append(Spacer(1, 0.05*inch))
+                # else:
+                #     story.append(Paragraph(para.strip(), body_style))
+                #     story.append(Spacer(1, 0.05*inch))
+                
+                text = para.strip()
+
+               
+                text = para.strip()
+
+                if not text:
+                    continue
+
+                # story.append(Paragraph(text, left_style))
+                if (
+                    text.startswith("Dear")
+                    or text.startswith("Yours sincerely")
+                    or text.startswith("Phone:")
+                    or text.startswith("Email:")
+                    or text.startswith("LinkedIn:")
+                ):
+                    story.append(Paragraph(text, left_style))
                 else:
-                    story.append(Paragraph(para.strip(), body_style))
-                    story.append(Spacer(1, 0.05*inch))
-        
+                    story.append(Paragraph(text, body_style))
+                # story.append(Spacer(1, 0.15 * inch))
+                story.append(Spacer(1, 0.05 * inch))
         doc.build(story)
         print(f"✅ {content_type} saved as: {filename}")
         return True
@@ -500,9 +595,11 @@ TONE: {tone}
 Generate a cover letter with:
 1. Current date
 2. Dear Hiring Manager,
-3. 4-5 professional paragraphs
-4. Yours sincerely,
-5. Contact details (Email, Phone, LinkedIn on separate lines)
+3. ONLY 3-4 concise paragraphs
+4. Keep the total length between 350-450 words
+5. The cover letter should fit on one page
+6. Yours sincerely,
+7. Contact details (Email, Phone, LinkedIn on separate lines)
 
 Use a {tone.lower()} tone.
 """
