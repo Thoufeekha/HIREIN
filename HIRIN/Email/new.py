@@ -814,7 +814,7 @@ CRITICAL: Ensure each contact detail (Email, Phone, LinkedIn) is on its own sepa
 
     try:
         response = client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            model="openai/gpt-oss-20b",
             temperature=0.5,
             messages=[
                 {

@@ -35,7 +35,7 @@ for env_path in env_locations:
                     class SimpleConfig:
                         def __init__(self):
                             self.api_key = api_key
-                            self.model = "llama-3.3-70b-versatile"
+                            self.model = "openai/gpt-oss-20b"
                             self.max_questions = 10
                             self.aptitude_questions = 35
                             self.aptitude_time = 35 * 60
@@ -55,7 +55,7 @@ if not config:
         class SimpleConfig:
             def __init__(self):
                 self.api_key = api_key
-                self.model = "llama-3.3-70b-versatile"
+                self.model = "openai/gpt-oss-20b"
                 self.max_questions = 10
                 self.aptitude_questions = 35
                 self.aptitude_time = 35 * 60
@@ -70,7 +70,7 @@ if not config:
     class SimpleConfig:
         def __init__(self):
             self.api_key = ""
-            self.model = "llama-3.3-70b-versatile"
+            self.model = "openai/gpt-oss-20b"
             self.max_questions = 10
             self.aptitude_questions = 35
             self.aptitude_time = 35 * 60

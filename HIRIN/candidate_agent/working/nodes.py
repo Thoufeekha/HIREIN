@@ -76,7 +76,7 @@ def analyze_job(state):
 
     response = (
         client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            model="openai/gpt-oss-20b",
             messages=[
                 {
                     "role": "user",
@@ -266,7 +266,7 @@ def evaluate_candidates(state):
 
         response = (
             client.chat.completions.create(
-                model="llama-3.3-70b-versatile",
+                model="openai/gpt-oss-20b",
                 messages=[
                     {
                         "role": "user",
@@ -451,7 +451,7 @@ def generate_report(state):
 
     response = (
         client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            model="openai/gpt-oss-20b",
             messages=[
                 {
                     "role": "user",
